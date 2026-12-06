@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Observatorio de Biodiversidad del Ecuador | Indicador IPCEN - UNACH</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp scientific & nature icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for interactive temporal trend chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        forest: {
+                            950: '#041A11',
+                            900: '#092E1E',
+                            800: '#10452E',
+                            700: '#176141',
+                        },
+                        moss: {
+                            50: '#F2F7F4',
+                            100: '#E1EDE6',
+                            200: '#C3DBC9',
+                            800: '#1D3B2C',
+                        },
+                        emerald: {
+                            600: '#059669',
+                            500: '#10B981',
+                            400: '#34D399',
+                        },
+                        earth: {
+                            50: '#F9F7F2',
+                            100: '#F1ECE1',
+                            200: '#E2D8C5',
+                            600: '#8C6239',
+                            700: '#6E4B2A',
+                        },
+                        gold: {
+                            400: '#FBBF24',
+                            500: '#D97706',
+                            600: '#B45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Fondo orgánico inmersivo con textura sutil de hojas y topografía de biodiversidad */
+        body {
+            background-color: #F4F7F4;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 15%, rgba(217, 119, 6, 0.08) 0px, transparent 45%),
+                radial-gradient(at 50% 60%, rgba(10, 54, 34, 0.06) 0px, transparent 60%),
+                url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%230A3622' stroke-opacity='0.045' stroke-width='1.2'%3E%3Cpath d='M20 95 C 20 55, 55 25, 95 20 C 90 60, 60 95, 20 95 Z'/%3E%3Cpath d='M20 95 L 95 20'/%3E%3Cpath d='M42 73 L 42 50 M58 57 L 58 36 M73 42 L 73 25 M42 73 L 65 73 M58 57 L 79 57'/%3E%3Ccircle cx='15' cy='25' r='3'/%3E%3Ccircle cx='102' cy='95' r='4'/%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        /* Custom Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #DCE7E1;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #059669;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.45);
+            margin-top: -7px;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #092E1E;
+        }
+        .bio-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(16, 69, 46, 0.12);
+            box-shadow: 0 12px 32px -8px rgba(4, 26, 17, 0.08);
+        }
+    </style>
+</head>
+<body class="text-slate-800 font-sans antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 bg-forest-950/95 backdrop-blur-md text-white border-b border-emerald-500/20 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-forest-700 flex items-center justify-center shadow-inner border border-emerald-300/30">
+                        <i class="fa-solid fa-seedling text-forest-950 text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-sm sm:text-base tracking-tight block leading-none">Observatorio de Biodiversidad</span>
+                        <span class="text-[11px] text-emerald-400 font-semibold tracking-wider uppercase">República del Ecuador • Megadiverso</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-200">
+                    <a href="#eje-1" class="hover:text-emerald-400 transition-colors">1. Medición IPCEN</a>
+                    <a href="#eje-2" class="hover:text-emerald-400 transition-colors">2. Datos y Campo</a>
+                    <a href="#eje-3" class="hover:text-emerald-400 transition-colors">3. Alerta Temprana</a>
+                    <a href="#simulador" class="hover:text-emerald-400 transition-colors">Simulador</a>
+                    <a href="#monitoreo" class="hover:text-emerald-400 transition-colors">Fichas Reales</a>
+                </div>
+                <div class="flex items-center space-x-2.5 bg-white/95 px-3 py-1 rounded-full border-2 border-amber-400/70 shadow-md">
+                    <!-- Escudo Circular Oficial UNACH (Miniatura en Navbar) -->
+                    <svg viewBox="0 0 300 300" class="w-8 h-8 shrink-0" xmlns="http://www.w3.org/2000/svg" aria-label="Escudo Oficial UNACH">
+                        <defs>
+                            <path id="navTopArc" d="M 38,150 A 112,112 0 1,1 262,150" />
+                            <path id="navBottomArc" d="M 48,162 A 104,104 0 0,0 252,162" />
+                        </defs>
+                        <circle cx="150" cy="150" r="146" fill="#0B2244" />
+                        <circle cx="150" cy="150" r="136" fill="#FFFFFF" />
+                        <circle cx="150" cy="150" r="131" fill="#D61A21" />
+                        <circle cx="150" cy="150" r="120" fill="#FFFFFF" />
+                        <circle cx="150" cy="150" r="95" fill="#0F2547" />
+                        <text fill="#0B2244" font-family="Arial, sans-serif" font-weight="900" font-size="16.5" letter-spacing="1.2">
+                            <textPath href="#navTopArc" startOffset="50%" text-anchor="middle">UNIVERSIDAD NACIONAL DE CHIMBORAZO</textPath>
+                        </text>
+                        <text fill="#0B2244" font-family="Arial, sans-serif" font-weight="900" font-size="15.5" letter-spacing="1.5">
+                            <textPath href="#navBottomArc" startOffset="50%" text-anchor="middle">RIOBAMBA - ECUADOR</textPath>
+                        </text>
+                        <circle cx="150" cy="88" r="17" fill="#FFD400" />
+                        <path d="M144,85 Q150,89 156,85 Q152,90 150,91 Q148,90 144,85 Z" fill="#111827" />
+                        <polygon points="105,112 135,88 150,94 166,85 195,112" fill="#FFFFFF" />
+                        <polygon points="105,112 122,99 138,104 150,98 164,104 179,98 195,112" fill="#16A34A" />
+                        <polygon points="102,114 198,114 188,119 112,119" fill="#38BDF8" />
+                        <path d="M138,132 L162,120 M162,132 L138,120" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" />
+                        <rect x="128" y="135" width="44" height="26" rx="2" fill="#FFFFFF" />
+                        <line x1="150" y1="135" x2="150" y2="161" stroke="#0F2547" stroke-width="2" />
+                        <ellipse cx="150" cy="186" rx="34" ry="20" fill="#2563EB" />
+                        <path d="M146,172 Q156,178 153,198 Q147,192 146,172 Z" fill="#22C55E" />
+                        <path d="M126,204 Q102,175 114,122" fill="none" stroke="#EAB308" stroke-width="7" stroke-linecap="round" />
+                        <path d="M174,204 Q198,175 186,122" fill="none" stroke="#EAB308" stroke-width="7" stroke-linecap="round" />
+                        <rect x="134" y="198" width="32" height="15" rx="4" fill="#22C55E" stroke="#9CA3AF" stroke-width="2" />
+                        <text x="150" y="209" text-anchor="middle" fill="#0F172A" font-family="Arial, sans-serif" font-weight="bold" font-size="10">1995</text>
+                    </svg>
+                    <div class="pr-1">
+                        <span class="block text-xs font-extrabold text-[#0B2244] leading-none">UNACH</span>
+                        <span class="block text-[9px] font-bold text-[#D61A21] tracking-wider uppercase">Riobamba • EC</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Header Temático de Biodiversidad -->
+    <header class="relative overflow-hidden bg-forest-950 text-white">
+        <!-- Background Image with Lush Rainforest Overlay -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=2000&q=80" 
+                 alt="Selva Amazónica y Bosque Nublado del Ecuador" 
+                 onerror="this.src='https://placehold.co/1920x1080/041A11/10B981?text=Biodiversidad+Ecuador'"
+                 class="w-full h-full object-cover opacity-40 scale-105">
+            <!-- Botanical SVG Silhouette Decoration -->
+            <svg class="absolute right-0 bottom-0 h-full w-auto opacity-15 text-emerald-400 pointer-events-none hidden lg:block" viewBox="0 0 400 400" fill="currentColor">
+                <path d="M380,380 C340,260 260,180 120,140 C220,210 280,290 320,380 Z"/>
+                <path d="M390,320 C370,200 310,110 210,50 C280,130 330,220 350,320 Z"/>
+                <path d="M320,390 C250,310 160,260 40,250 C150,290 230,340 270,390 Z"/>
+            </svg>
+            <div class="absolute inset-0 bg-gradient-to-b from-forest-950/85 via-forest-900/80 to-[#F4F7F4]"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24 sm:pt-20 sm:pb-32">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8">
+                    <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs sm:text-sm font-semibold mb-5 backdrop-blur-md">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span>Observatorio de Biodiversidad del Ecuador • Indicador Innovador</span>
+                    </div>
+                    
+                    <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-white mb-4">
+                        Índice de Presencia y Conservación de Especies Nativas <span class="text-emerald-400">(IPCEN)</span>
+                    </h1>
+                    
+                    <p class="text-base sm:text-lg text-slate-200 leading-relaxed mb-7 max-w-2xl">
+                        Una herramienta científica diseñada para medir <strong>cuántas especies nativas de flora y fauna se mantienen vivas en una zona a lo largo del tiempo</strong>, permitiendo detectar la pérdida de biodiversidad antes de que sea irreversible.
+                    </p>
+
+                    <div class="flex flex-wrap gap-3.5">
+                        <a href="#eje-1" class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-forest-950 font-bold text-sm sm:text-base shadow-lg shadow-emerald-500/30 transition-all transform hover:-translate-y-0.5">
+                            <i class="fa-solid fa-book-open mr-2"></i> Ver los 3 Ejes de la Propuesta
+                        </a>
+                        <a href="#simulador" class="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-forest-950/60 hover:bg-forest-900/80 text-white border border-emerald-400/40 font-semibold text-sm sm:text-base backdrop-blur-md transition-all">
+                            <i class="fa-solid fa-sliders mr-2 text-gold-400"></i> Probar Simulador en Vivo
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Mini Tarjeta Flotante de Contexto Ecuador -->
+                <div class="lg:col-span-4 hidden lg:block">
+                    <div class="bg-forest-950/75 backdrop-blur-md border border-emerald-400/30 rounded-3xl p-6 shadow-2xl">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                            <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Contexto Nacional</span>
+                            <span class="text-xs text-emerald-300 font-mono">EC • 4 Regiones</span>
+                        </div>
+                        <ul class="space-y-3 text-xs text-slate-200">
+                            <li class="flex items-center justify-between bg-white/5 p-2.5 rounded-xl">
+                                <span><i class="fa-solid fa-feather text-emerald-400 mr-2"></i> Aves Nativas</span>
+                                <strong class="text-white">+1,690 especies</strong>
+                            </li>
+                            <li class="flex items-center justify-between bg-white/5 p-2.5 rounded-xl">
+                                <span><i class="fa-solid fa-frog text-teal-400 mr-2"></i> Anfibios Bioindicadores</span>
+                                <strong class="text-white">+660 especies</strong>
+                            </li>
+                            <li class="flex items-center justify-between bg-white/5 p-2.5 rounded-xl">
+                                <span><i class="fa-solid fa-leaf text-gold-400 mr-2"></i> Flora Vascular</span>
+                                <strong class="text-white">+18,000 especies</strong>
+                            </li>
+                        </ul>
+                        <p class="text-[11px] text-slate-400 mt-4 leading-relaxed">
+                            Al ser uno de los países más megadiversos por km², Ecuador necesita medir no solo el área boscosa, sino la <strong>permanencia real de sus especies</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-20 space-y-16 pb-24">
+
+        <!-- EJE 1: Diseñar una nueva forma de medir la presencia de especies nativas -->
+        <section id="eje-1" class="scroll-mt-24">
+            <div class="bio-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-40 h-40 bg-emerald-500/5 rounded-bl-full pointer-events-none"></div>
+                
+                <div class="flex flex-wrap items-center gap-3 mb-3">
+                    <span class="px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-forest-900 text-emerald-400">
+                        Eje 1 • Diseño del Indicador
+                    </span>
+                    <span class="text-xs font-semibold text-slate-500">Nueva forma de medir especies nativas</span>
+                </div>
+
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-forest-950 mb-3">
+                    ¿Cómo mide el IPCEN la presencia de especies nativas?
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base max-w-3xl leading-relaxed mb-8">
+                    A diferencia de los conteos tradicionales aislados, el <strong>IPCEN</strong> evalúa en una escala de <strong>0 a 100 puntos</strong> si las especies nativas de flora y fauna realmente logran sobrevivir y mantenerse en un ecosistema a lo largo del tiempo, combinando <strong>tres dimensiones ecológicas</strong>:
+                </p>
+
+                <!-- Fórmula Visual Desglosada -->
+                <div class="bg-gradient-to-r from-forest-950 via-forest-900 to-forest-800 rounded-2xl p-6 text-white mb-8 shadow-lg border border-emerald-500/30">
+                    <div class="text-center mb-5">
+                        <span class="text-[11px] uppercase tracking-widest text-gold-400 font-bold block mb-1">Fórmula Matemática del Indicador Innovador</span>
+                        <div class="inline-block bg-black/30 px-4 py-2.5 rounded-xl border border-white/10 font-mono text-sm sm:text-lg font-bold text-emerald-300">
+                            IPCEN = [ (S<sub>det</sub> / S<sub>esp</sub>) × 0.50 + (F<sub>temp</sub>) × 0.30 + (V<sub>end</sub>) × 0.20 ] × 100
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="font-bold text-emerald-300 text-sm">1. Riqueza Nativa (50%)</span>
+                                <span class="font-mono text-xs bg-emerald-500/20 px-2 py-0.5 rounded text-emerald-200">S<sub>det</sub> / S<sub>esp</sub></span>
+                            </div>
+                            <p class="text-xs text-slate-200 leading-relaxed">
+                                Compara el número de especies nativas detectadas actualmente frente a las especies esperadas en un ecosistema sano.
+                            </p>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="font-bold text-gold-400 text-sm">2. Persistencia Temporal (30%)</span>
+                                <span class="font-mono text-xs bg-gold-500/20 px-2 py-0.5 rounded text-gold-200">F<sub>temp</sub></span>
+                            </div>
+                            <p class="text-xs text-slate-200 leading-relaxed">
+                                Mide la frecuencia constante con la que reaparecen las especies en monitoreos trimestrales (evita confundir animales de paso con poblaciones estables).
+                            </p>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="font-bold text-teal-300 text-sm">3. Endemismo y Sensibilidad (20%)</span>
+                                <span class="font-mono text-xs bg-teal-500/20 px-2 py-0.5 rounded text-teal-200">V<sub>end</sub></span>
+                            </div>
+                            <p class="text-xs text-slate-200 leading-relaxed">
+                                Otorga mayor peso a especies endémicas del Ecuador o bioindicadoras sensibles (como anfibios, orquídeas y depredadores tope).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Escala de Interpretación -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <div class="font-extrabold text-emerald-800 flex items-center justify-between">
+                            <span>80 – 100 pts</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px]">ÓPTIMO</span>
+                        </div>
+                        <p class="text-slate-600 mt-1">Ecosistema íntegro con alta permanencia de flora y fauna nativa.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200">
+                        <div class="font-extrabold text-teal-800 flex items-center justify-between">
+                            <span>65 – 79 pts</span>
+                            <span class="px-2 py-0.5 rounded bg-teal-600 text-white text-[10px]">ESTABLE</span>
+                        </div>
+                        <p class="text-slate-600 mt-1">Poblaciones conservadas con leves presiones en zonas de borde.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+                        <div class="font-extrabold text-amber-800 flex items-center justify-between">
+                            <span>40 – 64 pts</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-500 text-forest-950 text-[10px]">ALERTA</span>
+                        </div>
+                        <p class="text-slate-600 mt-1">Disminución progresiva de especies sensibles; requiere intervención.</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-red-50 border border-red-200">
+                        <div class="font-extrabold text-red-800 flex items-center justify-between">
+                            <span>0 – 39 pts</span>
+                            <span class="px-2 py-0.5 rounded bg-red-600 text-white text-[10px]">CRÍTICO</span>
+                        </div>
+                        <p class="text-slate-600 mt-1">Pérdida grave de biodiversidad local; restauración urgente.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EJE 2: Explicar qué información se necesitaría y cómo se recogería -->
+        <section id="eje-2" class="scroll-mt-24">
+            <div class="bio-card rounded-3xl p-6 sm:p-10">
+                <div class="flex flex-wrap items-center gap-3 mb-3">
+                    <span class="px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-gold-600 text-white">
+                        Eje 2 • Información y Recolección
+                    </span>
+                    <span class="text-xs font-semibold text-slate-500">Datos necesarios y protocolo de campo</span>
+                </div>
+
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-forest-950 mb-3">
+                    ¿Qué información se necesita y cómo se recoge en el territorio?
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base max-w-3xl leading-relaxed mb-8">
+                    Para alimentar el indicador con precisión científica sin perturbar a los animales, se combina tecnología pasiva con recorridos sistemáticos en campo:
+                </p>
+
+                <!-- Dos columnas: Qué datos se necesitan vs Cómo se recogen -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+                    
+                    <!-- Columna Izquierda: Información Necesaria (5 cols) -->
+                    <div class="lg:col-span-5 bg-moss-50 rounded-2xl p-6 border border-moss-200">
+                        <h3 class="font-display text-lg font-bold text-forest-950 mb-4 flex items-center">
+                            <span class="w-8 h-8 rounded-lg bg-forest-900 text-emerald-400 flex items-center justify-center mr-2.5 text-sm">
+                                <i class="fa-solid fa-clipboard-list"></i>
+                            </span>
+                            A. Información Requerida
+                        </h3>
+                        <ul class="space-y-3.5 text-sm text-slate-700">
+                            <li class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-moss-200/70 shadow-sm">
+                                <i class="fa-solid fa-check-circle text-emerald-600 mt-1"></i>
+                                <div>
+                                    <strong class="text-forest-950">Inventario de especies nativas:</strong> Número exacto de especies de flora (árboles, orquídeas, helechos) y fauna (mamíferos, aves, anfibios).
+                                </div>
+                            </li>
+                            <li class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-moss-200/70 shadow-sm">
+                                <i class="fa-solid fa-check-circle text-emerald-600 mt-1"></i>
+                                <div>
+                                    <strong class="text-forest-950">Evidencia visual y sonora:</strong> Fotografías nítidas, videos cortos o cantos grabados para validar cada especie sin errores.
+                                </div>
+                            </li>
+                            <li class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-moss-200/70 shadow-sm">
+                                <i class="fa-solid fa-check-circle text-emerald-600 mt-1"></i>
+                                <div>
+                                    <strong class="text-forest-950">Georreferenciación GPS y fecha:</strong> Coordenadas exactas, altitud y fecha del registro para comparar estación seca vs. lluviosa.
+                                </div>
+                            </li>
+                            <li class="flex items-start space-x-3 bg-white p-3 rounded-xl border border-moss-200/70 shadow-sm">
+                                <i class="fa-solid fa-check-circle text-emerald-600 mt-1"></i>
+                                <div>
+                                    <strong class="text-forest-950">Estado de conservación:</strong> Clasificación según el Libro Rojo del Ecuador y la UICN (Endémica, Vulnerable, En Peligro).
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Columna Derecha: 4 Métodos de Recolección en Campo (7 cols) -->
+                    <div class="lg:col-span-7">
+                        <h3 class="font-display text-lg font-bold text-forest-950 mb-4 flex items-center">
+                            <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center mr-2.5 text-sm">
+                                <i class="fa-solid fa-compass"></i>
+                            </span>
+                            B. Protocolo de Recolección en Campo (4 Técnicas)
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 transition-all shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-forest-900 text-emerald-400 flex items-center justify-center text-lg mb-3">
+                                    <i class="fa-solid fa-video"></i>
+                                </div>
+                                <h4 class="font-bold text-forest-950 text-sm mb-1">1. Cámaras de Monitoreo (Trampa)</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Sensores infrarrojos instalados en senderos forestales que fotografían automáticamente mamíferos y aves terrestres las 24 horas sin presencia humana.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 transition-all shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg mb-3">
+                                    <i class="fa-solid fa-route"></i>
+                                </div>
+                                <h4 class="font-bold text-forest-950 text-sm mb-1">2. Recorridos y Transectos</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Caminatas periódicas por rutas fijas (ej. 1 km) donde guardaparques e investigadores registran flora nativa, huellas y avistamientos directos.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 transition-all shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-gold-600 text-white flex items-center justify-center text-lg mb-3">
+                                    <i class="fa-solid fa-file-pen"></i>
+                                </div>
+                                <h4 class="font-bold text-forest-950 text-sm mb-1">3. Fichas Digitales y Fotografías</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Formularios estandarizados en tablets o apps de ciencia ciudadana (como iNaturalist) que guardan foto, hora y coordenadas GPS al instante.
+                                </p>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-500 transition-all shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center text-lg mb-3">
+                                    <i class="fa-solid fa-wave-square"></i>
+                                </div>
+                                <h4 class="font-bold text-forest-950 text-sm mb-1">4. Grabadoras Bioacústicas</h4>
+                                <p class="text-xs text-slate-600 leading-relaxed">
+                                    Micrófonos ambientales que captan cantos nocturnos de ranas y aves del dosel difíciles de observar a simple vista.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabla Resumen de la Propuesta (Integrada limpiamente) -->
+                <div class="overflow-x-auto rounded-2xl border border-moss-200 bg-moss-50/60">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-forest-900 text-white">
+                                <th class="py-3 px-4 font-display font-bold">Elemento del Indicador</th>
+                                <th class="py-3 px-4 font-display font-bold">Propuesta Técnica (IPCEN)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-moss-200 bg-white">
+                            <tr>
+                                <td class="py-3 px-4 font-bold text-forest-950 w-1/3"><i class="fa-solid fa-paw text-emerald-600 mr-2"></i>¿Qué mediría?</td>
+                                <td class="py-3 px-4 text-slate-700">Presencia, riqueza y permanencia temporal de especies nativas y endémicas de flora y fauna.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-bold text-forest-950"><i class="fa-solid fa-database text-gold-600 mr-2"></i>¿Qué información necesitaría?</td>
+                                <td class="py-3 px-4 text-slate-700">Número de especies, fotografías/audios verificados, frecuencia de avistamiento, coordenadas GPS y categoría de amenaza.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-bold text-forest-950"><i class="fa-solid fa-camera text-teal-600 mr-2"></i>¿Cómo obtendría los datos?</td>
+                                <td class="py-3 px-4 text-slate-700">Mediante cámaras de monitoreo (trampa), fotografías georreferenciadas, recorridos en transectos y fichas de observación.</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-bold text-forest-950"><i class="fa-solid fa-shield-halved text-earth-700 mr-2"></i>¿Para qué serviría?</td>
+                                <td class="py-3 px-4 text-slate-700">Para identificar tempranamente zonas donde disminuyen las especies y activar medidas urgentes de conservación.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- EJE 3: Proponer su utilidad para detectar la pérdida de biodiversidad -->
+        <section id="eje-3" class="scroll-mt-24">
+            <div class="bg-gradient-to-br from-forest-950 via-forest-900 to-moss-800 rounded-3xl p-6 sm:p-10 text-white shadow-2xl relative overflow-hidden border border-emerald-500/20">
+                <!-- Botanical Background Accent -->
+                <i class="fa-solid fa-leaf absolute -right-10 -bottom-10 text-[220px] text-emerald-400/5 pointer-events-none transform -rotate-12"></i>
+
+                <div class="relative z-10">
+                    <div class="flex flex-wrap items-center gap-3 mb-3">
+                        <span class="px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-500 text-forest-950">
+                            Eje 3 • Utilidad y Alerta Temprana
+                        </span>
+                        <span class="text-xs font-semibold text-emerald-300">Prevención de pérdida de biodiversidad</span>
+                    </div>
+
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-3">
+                        ¿Cómo ayuda el IPCEN a detectar la pérdida de biodiversidad?
+                    </h2>
+                    <p class="text-slate-200 text-sm sm:text-base max-w-3xl leading-relaxed mb-8">
+                        Muchos bosques parecen intactos desde un satélite, pero sufren el fenómeno del <strong>"Bosque Vacío"</strong>: los árboles siguen en pie, pero la fauna y flora nativa sensible desaparecen silenciosamente por contaminación, tala selectiva o fragmentación. El IPCEN resuelve este problema mediante tres funciones clave:
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/15">
+                            <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-400 flex items-center justify-center text-xl mb-4">
+                                <i class="fa-solid fa-bell"></i>
+                            </div>
+                            <h3 class="font-display text-lg font-bold text-white mb-2">1. Alerta Temprana antes de la Extinción</h3>
+                            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                                Al comparar el índice cada trimestre, si desaparecen primero los bioindicadores (como ranas o aves especialistas) y el puntaje cae de 80 a 55, se detecta el daño ambiental años antes de que el ecosistema colapse.
+                            </p>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/15">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-400 flex items-center justify-center text-xl mb-4">
+                                <i class="fa-solid fa-diagram-project"></i>
+                            </div>
+                            <h3 class="font-display text-lg font-bold text-white mb-2">2. Conexión con los demás Indicadores</h3>
+                            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                                Permite comprobar el impacto biológico real de las <strong>aguas residuales industriales</strong>, los <strong>residuos sólidos urbanos</strong> y las <strong>emisiones gaseosas</strong> sobre los seres vivos, y evalúa si las <strong>áreas bajo conservación</strong> realmente mantienen especies vivas.
+                            </p>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/15">
+                            <div class="w-11 h-11 rounded-xl bg-teal-500/20 border border-teal-400/40 text-teal-300 flex items-center justify-center text-xl mb-4">
+                                <i class="fa-solid fa-hand-holding-heart"></i>
+                            </div>
+                            <h3 class="font-display text-lg font-bold text-white mb-2">3. Focalización de Conservación</h3>
+                            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                                Identifica en el mapa exactamente qué microcuencas o parches de bosque están perdiendo biodiversidad para crear <strong>corredores biológicos</strong>, vedas de caza y planes de reforestación con especies nativas.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Simulador / Calculadora Interactiva del IPCEN -->
+        <section id="simulador" class="scroll-mt-24">
+            <div class="mb-8 text-center max-w-3xl mx-auto">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-forest-800 mb-2">
+                    <i class="fa-solid fa-flask mr-1.5"></i> Laboratorio Interactivo
+                </span>
+                <h3 class="font-display text-2xl sm:text-4xl font-extrabold text-forest-950">
+                    Simulador en Tiempo Real del IPCEN
+                </h3>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">
+                    Selecciona un ecosistema del Ecuador o ajusta los parámetros de monitoreo en campo para observar cómo el índice evalúa la salud ecológica de la zona.
+                </p>
+            </div>
+
+            <!-- Formula Banner -->
+            <div class="bg-forest-900 text-white rounded-2xl p-4 sm:p-6 mb-8 shadow-md border border-forest-700 flex flex-col lg:flex-row items-center justify-between gap-4">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-400/40 flex items-center justify-center text-gold-400 shrink-0">
+                        <i class="fa-solid fa-square-root-variable"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-emerald-300 font-semibold block">Fórmula Matemática del Indicador</span>
+                        <code class="text-xs sm:text-sm md:text-base font-mono text-white font-semibold">
+                            IPCEN = [ (S<sub>det</sub> / S<sub>esp</sub>) × 0.50 + (P<sub>temp</sub>) × 0.30 + (F<sub>end</sub>) × 0.20 ] × 100
+                        </code>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs text-slate-300">
+                    <span class="px-2.5 py-1 rounded-lg bg-forest-950/60 border border-forest-700"><strong>50%</strong> Riqueza Nativa</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-forest-950/60 border border-forest-700"><strong>30%</strong> Persistencia</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-forest-950/60 border border-forest-700"><strong>20%</strong> Endemismo</span>
+                </div>
+            </div>
+
+            <!-- Interactive Dashboard Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                    <!-- Left Column: Controls & Ecosystem Presets (5 cols) -->
+                <div class="lg:col-span-5 bio-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+                            1. Seleccionar Ecosistema del Ecuador
+                        </label>
+                        <div class="grid grid-cols-2 gap-2.5 mb-7" id="ecosystem-presets">
+                            <button type="button" onclick="applyPreset('yasuni')" id="btn-yasuni" class="preset-btn text-left p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50/80 transition-all">
+                                <div class="font-bold text-xs sm:text-sm text-forest-950"><i class="fa-solid fa-tree text-emerald-600 mr-1"></i> P.N. Yasuní</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Amazonía • Selva Húmeda</div>
+                            </button>
+                            <button type="button" onclick="applyPreset('nublado')" id="btn-nublado" class="preset-btn text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-white transition-all">
+                                <div class="font-bold text-xs sm:text-sm text-forest-950"><i class="fa-solid fa-cloud-rain text-teal-600 mr-1"></i> Mindo / Chocó</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Bosque Nublado Andino</div>
+                            </button>
+                            <button type="button" onclick="applyPreset('paramo')" id="btn-paramo" class="preset-btn text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-white transition-all">
+                                <div class="font-bold text-xs sm:text-sm text-forest-950"><i class="fa-solid fa-mountain text-amber-600 mr-1"></i> Chimborazo</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Páramo Altoandino</div>
+                            </button>
+                            <button type="button" onclick="applyPreset('manglar')" id="btn-manglar" class="preset-btn text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-white transition-all">
+                                <div class="font-bold text-xs sm:text-sm text-forest-950"><i class="fa-solid fa-water text-blue-600 mr-1"></i> Cayapas-Mataje</div>
+                                <div class="text-[11px] text-slate-500 mt-0.5">Manglar Costero</div>
+                            </button>
+                        </div>
+
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-4">
+                            2. Parámetros de Monitoreo en Campo
+                        </label>
+
+                        <!-- Slider 1: Especies Detectadas vs Esperadas -->
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <span class="text-sm font-semibold text-forest-950">Especies Nativas Detectadas (S<sub>det</sub>)</span>
+                                <span class="text-sm font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
+                                    <span id="val-detected">88</span> / <span id="val-expected">100</span> spp.
+                                </span>
+                            </div>
+                            <input type="range" id="slider-detected" min="10" max="100" value="88" class="w-full" oninput="updateSimulation()">
+                            <p class="text-xs text-slate-400 mt-1">Proporción de especies registradas frente a la línea base histórica (100 spp.).</p>
+                        </div>
+
+                        <!-- Slider 2: Persistencia Temporal -->
+                        <div class="mb-6">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <span class="text-sm font-semibold text-forest-950">Índice de Persistencia Temporal</span>
+                                <span id="val-persistence" class="text-sm font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
+                                    0.85 (85%)
+                                </span>
+                            </div>
+                            <input type="range" id="slider-persistence" min="0" max="100" value="85" class="w-full" oninput="updateSimulation()">
+                            <p class="text-xs text-slate-400 mt-1">Estabilidad de avistamientos consecutivos en los últimos 4 trimestres.</p>
+                        </div>
+
+                        <!-- Slider 3: Factor de Especies Endémicas / Sensibles -->
+                        <div class="mb-4">
+                            <div class="flex justify-between items-center mb-1.5">
+                                <span class="text-sm font-semibold text-forest-950">Factor Especies Endémicas / Sensibles</span>
+                                <span id="val-endemic" class="text-sm font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200">
+                                    0.90 (90%)
+                                </span>
+                            </div>
+                            <input type="range" id="slider-endemic" min="0" max="100" value="90" class="w-full" oninput="updateSimulation()">
+                            <p class="text-xs text-slate-400 mt-1">Presencia de especies bioindicadoras (anfibios, rapaces, mamíferos clave).</p>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <span><i class="fa-solid fa-circle-info text-emerald-600 mr-1"></i> Desliza para simular pérdida de hábitat</span>
+                        <button type="button" onclick="simulateThreat()" class="text-amber-700 hover:text-amber-900 font-semibold underline">
+                            Simular impacto vial/tala
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Column: Gauge, Status, Chart & Recommendations (7 cols) -->
+                <div class="lg:col-span-7 space-y-6">
+                    
+                    <!-- Top Score & Gauge Card -->
+                    <div class="bio-card rounded-3xl p-6 sm:p-8">
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                            
+                            <!-- Circular / Arc Gauge -->
+                            <div class="relative w-44 h-44 flex items-center justify-center shrink-0">
+                                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 120 120">
+                                    <circle cx="60" cy="60" r="50" fill="none" stroke="#F1F5F9" stroke-width="12" />
+                                    <circle id="gauge-circle" cx="60" cy="60" r="50" fill="none" stroke="#10B981" stroke-width="12"
+                                            stroke-dasharray="314.16" stroke-dashoffset="40" stroke-linecap="round"
+                                            class="transition-all duration-500 ease-out" />
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Puntaje IPCEN</span>
+                                    <span id="ipcen-score" class="font-display text-4xl font-extrabold text-forest-950">87.5</span>
+                                    <span class="text-xs font-medium text-slate-500">/ 100 pts</span>
+                                </div>
+                            </div>
+
+                            <!-- Status & Dynamic Alert Box -->
+                            <div class="flex-1 w-full">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Estado de Conservación</span>
+                                    <span id="status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                        <i class="fa-solid fa-circle-check mr-1"></i> ÓPTIMO
+                                    </span>
+                                </div>
+                                <h4 id="ecosystem-title" class="font-display text-xl font-bold text-forest-950 mb-2">
+                                    Parque Nacional Yasuní (Zona Núcleo)
+                                </h4>
+                                
+                                <!-- Progress Scale Bar -->
+                                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex mb-3">
+                                    <div class="w-1/4 bg-red-500 h-full" title="Crítico (0-39)"></div>
+                                    <div class="w-1/4 bg-amber-400 h-full" title="Alerta Amarilla (40-64)"></div>
+                                    <div class="w-1/4 bg-teal-400 h-full" title="Estable (65-79)"></div>
+                                    <div class="w-1/4 bg-emerald-500 h-full" title="Óptimo (80-100)"></div>
+                                </div>
+
+                                <div id="recommendation-box" class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs sm:text-sm text-forest-900 leading-relaxed">
+                                    <strong>Acción Recomendada:</strong> Mantener protocolos de monitoreo pasivo con cámaras trampa y patrullaje preventivo. Alta integridad ecológica confirmada.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Temporal Trend Chart Card -->
+                    <div class="bio-card rounded-3xl p-6 sm:p-8">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+                            <div>
+                                <h4 class="font-display text-base sm:text-lg font-bold text-forest-950">
+                                    Evolución Temporal del IPCEN (2022 – 2026)
+                                </h4>
+                                <p class="text-xs text-slate-500">Comparativa entre línea base histórica y proyección según parámetros actuales</p>
+                            </div>
+                            <span class="inline-flex items-center text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg">
+                                <i class="fa-solid fa-chart-line mr-1.5"></i> Monitoreo Trimestral
+                            </span>
+                        </div>
+                        <div class="relative h-56 w-full">
+                            <canvas id="ipcenChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Galería de Monitoreo en Campo (Fichas Reales) -->
+        <section id="monitoreo" class="scroll-mt-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-emerald-600">Evidencia Empírica Georreferenciada</span>
+                    <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-forest-950 mt-1">
+                        Fichas Digitales de Monitoreo en Campo
+                    </h3>
+                </div>
+                <p class="text-sm text-slate-600 mt-2 md:mt-0 max-w-md">
+                    Registros capturados mediante estaciones de cámaras trampa, transectos visuales y monitoreo bioacústico en el Ecuador.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Ficha 1: Oso de Anteojos -->
+                <article class="bg-white rounded-2xl overflow-hidden shadow-md border border-earth-200 hover:shadow-xl transition-all group flex flex-col">
+                    <div class="relative h-56 overflow-hidden bg-forest-950">
+                        <img src="https://images.unsplash.com/photo-1589656966895-2f33e7653819?auto=format&fit=crop&w=900&q=80" 
+                             alt="Oso de Anteojos en Bosque Andino" 
+                             onerror="this.src='https://placehold.co/800x600/0A3622/FFFFFF?text=Tremarctos+ornatus'"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 bg-forest-950/85 backdrop-blur-md text-emerald-400 text-[11px] font-mono px-2.5 py-1 rounded-md border border-emerald-500/30">
+                            <i class="fa-solid fa-video mr-1"></i> CAM-TRAMPA #04
+                        </div>
+                        <div class="absolute top-3 right-3 bg-amber-500 text-forest-950 text-[11px] font-bold px-2.5 py-1 rounded-md shadow">
+                            UICN: Vulnerable (VU)
+                        </div>
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3 text-white text-[11px] font-mono flex justify-between">
+                            <span>0°15'22"S 78°42'10"W</span>
+                            <span>2,840 m s.n.m.</span>
+                        </div>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs text-slate-400 font-medium mb-1">Corredor Ecológico Chocó Andino • Pichincha</div>
+                            <h4 class="font-display text-lg font-bold text-forest-950">Oso Andino / de Anteojos</h4>
+                            <p class="text-xs italic text-slate-500 mb-3">Tremarctos ornatus</p>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                Individuo adulto registrado transitando por sendero de bosque montano. Especie paraguas clave para evaluar la conectividad del ecosistema.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span><i class="fa-regular fa-calendar mr-1 text-emerald-600"></i> 14 Nov 2026</span>
+                            <span class="font-semibold text-forest-800">Persistencia: Alta (94%)</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Ficha 2: Tucán Andino / Tropical -->
+                <article class="bg-white rounded-2xl overflow-hidden shadow-md border border-earth-200 hover:shadow-xl transition-all group flex flex-col">
+                    <div class="relative h-56 overflow-hidden bg-forest-950">
+                        <img src="https://images.unsplash.com/photo-1550853024-fae8cd4be47f?auto=format&fit=crop&w=900&q=80" 
+                             alt="Tucán en Bosque Tropical Ecuatoriano" 
+                             onerror="this.src='https://placehold.co/800x600/0A3622/FFFFFF?text=Ramphastos+sp'"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 bg-forest-950/85 backdrop-blur-md text-gold-400 text-[11px] font-mono px-2.5 py-1 rounded-md border border-gold-500/30">
+                            <i class="fa-solid fa-binoculars mr-1"></i> TRANSECTO #12
+                        </div>
+                        <div class="absolute top-3 right-3 bg-emerald-500 text-forest-950 text-[11px] font-bold px-2.5 py-1 rounded-md shadow">
+                            UICN: Preocupación Menor
+                        </div>
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3 text-white text-[11px] font-mono flex justify-between">
+                            <span>0°40'18"S 76°24'05"W</span>
+                            <span>260 m s.n.m.</span>
+                        </div>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs text-slate-400 font-medium mb-1">Reserva de Biosfera Yasuní • Orellana</div>
+                            <h4 class="font-display text-lg font-bold text-forest-950">Tucán Pechiblanco</h4>
+                            <p class="text-xs italic text-slate-500 mb-3">Ramphastos tucanus</p>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                Avistamiento de pareja en dosel primario durante recorrido matutino. Dispersor esencial de semillas de árboles maderables nativos.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span><i class="fa-regular fa-calendar mr-1 text-emerald-600"></i> 22 Nov 2026</span>
+                            <span class="font-semibold text-forest-800">Persistencia: Óptima (98%)</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Ficha 3: Rana Arborícola / Anfibio Bioindicador -->
+                <article class="bg-white rounded-2xl overflow-hidden shadow-md border border-earth-200 hover:shadow-xl transition-all group flex flex-col">
+                    <div class="relative h-56 overflow-hidden bg-forest-950">
+                        <img src="https://images.unsplash.com/photo-1551085254-e96b210db58a?auto=format&fit=crop&w=900&q=80" 
+                             alt="Rana Arborícola Bioindicadora" 
+                             onerror="this.src='https://placehold.co/800x600/0A3622/FFFFFF?text=Anfibio+Nativo'"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 bg-forest-950/85 backdrop-blur-md text-teal-300 text-[11px] font-mono px-2.5 py-1 rounded-md border border-teal-500/30">
+                            <i class="fa-solid fa-wave-square mr-1"></i> BIOACÚSTICA + FOTO
+                        </div>
+                        <div class="absolute top-3 right-3 bg-red-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow">
+                            Bioindicador Sensible
+                        </div>
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3 text-white text-[11px] font-mono flex justify-between">
+                            <span>0°02'45"S 78°46'33"W</span>
+                            <span>1,450 m s.n.m.</span>
+                        </div>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs text-slate-400 font-medium mb-1">Bosque Protector Mindo-Nambillo • Pichincha</div>
+                            <h4 class="font-display text-lg font-bold text-forest-950">Rana Arborícola de Cristal / Hoja</h4>
+                            <p class="text-xs italic text-slate-500 mb-3">Agalychnis / Hylidae sp.</p>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                Registrada en quebrada riparia limpia. Los anfibios son los primeros en desaparecer ante contaminación del agua o cambio microclimático.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span><i class="fa-regular fa-calendar mr-1 text-emerald-600"></i> 01 Dic 2026</span>
+                            <span class="font-semibold text-amber-700">Persistencia: Alerta (76%)</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Ficha 4: Jaguar -->
+                <article class="bg-white rounded-2xl overflow-hidden shadow-md border border-earth-200 hover:shadow-xl transition-all group flex flex-col">
+                    <div class="relative h-56 overflow-hidden bg-forest-950">
+                        <img src="https://images.unsplash.com/photo-1575550959106-5a7defe28b56?auto=format&fit=crop&w=900&q=80" 
+                             alt="Jaguar en la Amazonía Ecuatoriana" 
+                             onerror="this.src='https://placehold.co/800x600/0A3622/FFFFFF?text=Panthera+onca'"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 bg-forest-950/85 backdrop-blur-md text-emerald-400 text-[11px] font-mono px-2.5 py-1 rounded-md border border-emerald-500/30">
+                            <i class="fa-solid fa-video mr-1"></i> CAM-TRAMPA #19
+                        </div>
+                        <div class="absolute top-3 right-3 bg-amber-500 text-forest-950 text-[11px] font-bold px-2.5 py-1 rounded-md shadow">
+                            Libro Rojo EC: En Peligro
+                        </div>
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3 text-white text-[11px] font-mono flex justify-between">
+                            <span>1°28'11"S 77°51'40"W</span>
+                            <span>410 m s.n.m.</span>
+                        </div>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs text-slate-400 font-medium mb-1">Parque Nacional Llanganates • Pastaza</div>
+                            <h4 class="font-display text-lg font-bold text-forest-950">Jaguar Amazónico</h4>
+                            <p class="text-xs italic text-slate-500 mb-3">Panthera onca</p>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                Depredador tope capturado por sensor infrarrojo nocturno. Su presencia confirma abundancia de presas nativas y baja caza furtiva.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span><i class="fa-regular fa-calendar mr-1 text-emerald-600"></i> 18 Nov 2026</span>
+                            <span class="font-semibold text-forest-800">Persistencia: Estable (88%)</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Ficha 5: Colibrí Endémico -->
+                <article class="bg-white rounded-2xl overflow-hidden shadow-md border border-earth-200 hover:shadow-xl transition-all group flex flex-col">
+                    <div class="relative h-56 overflow-hidden bg-forest-950">
+                        <img src="https://images.unsplash.com/photo-1520808663317-647b476a81b9?auto=format&fit=crop&w=900&q=80" 
+                             alt="Colibrí de Páramo y Bosque Altoandino" 
+                             onerror="this.src='https://placehold.co/800x600/0A3622/FFFFFF?text=Colibri+Nativo'"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 bg-forest-950/85 backdrop-blur-md text-gold-400 text-[11px] font-mono px-2.5 py-1 rounded-md border border-gold-500/30">
+                            <i class="fa-solid fa-mobile-screen mr-1"></i> CIENCIA CIUDADANA
+                        </div>
+                        <div class="absolute top-3 right-3 bg-emerald-500 text-forest-950 text-[11px] font-bold px-2.5 py-1 rounded-md shadow">
+                            Polinizador Nativo
+                        </div>
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3 text-white text-[11px] font-mono flex justify-between">
+                            <span>1°28'09"S 78°49'02"W</span>
+                            <span>3,950 m s.n.m.</span>
+                        </div>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs text-slate-400 font-medium mb-1">Reserva de Producción de Fauna Chimborazo</div>
+                            <h4 class="font-display text-lg font-bold text-forest-950">Estrella Ecuatoriana / Colibrí</h4>
+                            <p class="text-xs italic text-slate-500 mb-3">Oreotrochilus chimborazo</p>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                Registro verificado alimentándose de chuquiragua (<em>Chuquiraga jussieui</em>). Mutualismo esencial para la regeneración del páramo.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span><i class="fa-regular fa-calendar mr-1 text-emerald-600"></i> 29 Nov 2026</span>
+                            <span class="font-semibold text-forest-800">Persistencia: Alta (91%)</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Ficha 6: Flora Nativa / Orquídea y Epífitas -->
+                <article class="bg-white rounded-2xl overflow-hidden shadow-md border border-earth-200 hover:shadow-xl transition-all group flex flex-col">
+                    <div class="relative h-56 overflow-hidden bg-forest-950">
+                        <img src="https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=900&q=80" 
+                             alt="Flora Nativa y Epífitas del Bosque" 
+                             onerror="this.src='https://placehold.co/800x600/0A3622/FFFFFF?text=Flora+Nativa+Ecuador'"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 bg-forest-950/85 backdrop-blur-md text-emerald-400 text-[11px] font-mono px-2.5 py-1 rounded-md border border-emerald-500/30">
+                            <i class="fa-solid fa-seedling mr-1"></i> PARCELA BOTÁNICA #07
+                        </div>
+                        <div class="absolute top-3 right-3 bg-purple-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-md shadow">
+                            Endémica Regional
+                        </div>
+                        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3 text-white text-[11px] font-mono flex justify-between">
+                            <span>3°59'14"S 79°10'28"W</span>
+                            <span>2,210 m s.n.m.</span>
+                        </div>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="text-xs text-slate-400 font-medium mb-1">Parque Nacional Podocarpus • Loja</div>
+                            <h4 class="font-display text-lg font-bold text-forest-950">Comunidad de Epífitas y Helechos</h4>
+                            <p class="text-xs italic text-slate-500 mb-3">Orchidaceae / Cyatheaceae</p>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                                Inventario florístico permanente. La cobertura de epífitas refleja la humedad ambiental intacta y captura de agua en bosques andinos.
+                            </p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span><i class="fa-regular fa-calendar mr-1 text-emerald-600"></i> 03 Dic 2026</span>
+                            <span class="font-semibold text-forest-800">Persistencia: Óptima (96%)</span>
+                        </div>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Section 4: Utilidad Estratégica & Detección de Pérdida Silenciosa -->
+        <section id="estrategia" class="scroll-mt-24">
+            <div class="bg-gradient-to-br from-forest-950 via-forest-900 to-forest-800 rounded-3xl p-8 sm:p-12 text-white shadow-2xl relative overflow-hidden">
+                <!-- Decorative background icon -->
+                <i class="fa-solid fa-earth-americas absolute -right-12 -bottom-12 text-[240px] text-white/5 pointer-events-none"></i>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-gold-500/20 text-gold-400 border border-gold-400/30">
+                            Valor Estratégico para el Ecuador
+                        </span>
+                        <h3 class="font-display text-2xl sm:text-4xl font-extrabold leading-tight">
+                            Detectar el "Bosque Vacío" antes de la extinción local
+                        </h3>
+                        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                            Las imágenes satelitales pueden mostrar una cobertura forestal verde, pero ocultar la desaparición silenciosa de mamíferos, aves y anfibios por caza furtiva, contaminación hídrica por aguas residuales, acumulación de residuos sólidos o emisiones industriales.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15">
+                                <div class="text-gold-400 font-bold text-sm mb-1">
+                                    <i class="fa-solid fa-bell mr-1.5"></i> Alerta Temprana Territorial
+                                </div>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Si el IPCEN cae por debajo de 65 puntos en dos trimestres seguidos, activa auditorías ambientales inmediatas en la microcuenca.
+                                </p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15">
+                                <div class="text-emerald-400 font-bold text-sm mb-1">
+                                    <i class="fa-solid fa-link mr-1.5"></i> Articulación con el Observatorio
+                                </div>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Cruza datos biológicos con la superficie territorial bajo manejo ambiental para verificar qué áreas protegidas conservan fauna nativa activa.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-forest-950/70 backdrop-blur-md rounded-2xl p-6 border border-emerald-500/30">
+                        <h4 class="font-display text-base font-bold text-emerald-400 mb-4 flex items-center">
+                            <i class="fa-solid fa-layer-group mr-2"></i> Escala de Decisión del IPCEN
+                        </h4>
+                        <ul class="space-y-3 text-xs sm:text-sm">
+                            <li class="flex items-start space-x-3 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                                <span class="w-3 h-3 rounded-full bg-emerald-400 mt-1 shrink-0"></span>
+                                <div>
+                                    <strong class="text-emerald-300">80 – 100 (Óptimo):</strong> Ecosistema íntegro. Mantener monitoreo rutinario y turismo científico regulado.
+                                </div>
+                            </li>
+                            <li class="flex items-start space-x-3 p-2.5 rounded-xl bg-teal-500/10 border border-teal-500/20">
+                                <span class="w-3 h-3 rounded-full bg-teal-400 mt-1 shrink-0"></span>
+                                <div>
+                                    <strong class="text-teal-300">65 – 79 (Estable):</strong> Presión moderada en bordes. Reforzar corredores biológicos y educación comunitaria.
+                                </div>
+                            </li>
+                            <li class="flex items-start space-x-3 p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                                <span class="w-3 h-3 rounded-full bg-amber-400 mt-1 shrink-0"></span>
+                                <div>
+                                    <strong class="text-amber-300">40 – 64 (Alerta Amarilla):</strong> Disminución de especies sensibles. Investigar vertidos, deforestación o caza.
+                                </div>
+                            </li>
+                            <li class="flex items-start space-x-3 p-2.5 rounded-xl bg-red-500/10 border border-red-500/20">
+                                <span class="w-3 h-3 rounded-full bg-red-400 mt-1 shrink-0"></span>
+                                <div>
+                                    <strong class="text-red-300">0 – 39 (Crítico):</strong> Defaunación severa. Declaratoria de restauración ecológica urgente y veda total.
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Institucional UNACH -->
+    <footer class="bg-forest-950 text-slate-300 border-t border-emerald-500/20 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div class="flex flex-col sm:flex-row items-center text-center sm:text-left gap-5">
+                <!-- Escudo Circular Oficial de la Universidad Nacional de Chimborazo (UNACH) -->
+                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white p-1 shadow-2xl border-2 border-amber-400/60 flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 300 300" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Escudo Oficial de la Universidad Nacional de Chimborazo - UNACH">
+                        <defs>
+                            <!-- Trayectoria circular superior para UNIVERSIDAD NACIONAL DE CHIMBORAZO -->
+                            <path id="footerTopArc" d="M 38,150 A 112,112 0 1,1 262,150" />
+                            <!-- Trayectoria circular inferior para RIOBAMBA - ECUADOR -->
+                            <path id="footerBottomArc" d="M 46,162 A 105,105 0 0,0 254,162" />
+                            <!-- Gradiente dorado para los laureles -->
+                            <linearGradient id="laurelGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FDE047" />
+                                <stop offset="50%" stop-color="#EAB308" />
+                                <stop offset="100%" stop-color="#B45309" />
+                            </linearGradient>
+                            <!-- Gradiente azul para el globo terráqueo -->
+                            <linearGradient id="globeBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#38BDF8" />
+                                <stop offset="50%" stop-color="#2563EB" />
+                                <stop offset="100%" stop-color="#1E3A8A" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Anillos concéntricos exteriores -->
+                        <circle cx="150" cy="150" r="147" fill="#0B2244" />
+                        <circle cx="150" cy="150" r="137" fill="#FFFFFF" />
+                        <circle cx="150" cy="150" r="132" fill="#D61A21" />
+                        <circle cx="150" cy="150" r="121" fill="#FFFFFF" />
+                        <!-- Fondo azul marino interior -->
+                        <circle cx="150" cy="150" r="95" fill="#0F2547" />
+
+                        <!-- Texto circular institucional -->
+                        <text fill="#0B2244" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800" font-size="16.2" letter-spacing="1.1">
+                            <textPath href="#footerTopArc" startOffset="50%" text-anchor="middle">UNIVERSIDAD NACIONAL DE CHIMBORAZO</textPath>
+                        </text>
+                        <text fill="#0B2244" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="800" font-size="15.2" letter-spacing="1.4">
+                            <textPath href="#footerBottomArc" startOffset="50%" text-anchor="middle">RIOBAMBA - ECUADOR</textPath>
+                        </text>
+
+                        <!-- Estrellas blancas interiores -->
+                        <g fill="#FFFFFF">
+                            <polygon points="150,62 151.5,65.5 155,65.5 152,67.5 153,71 150,69 147,71 148,67.5 145,65.5 148.5,65.5" />
+                            <polygon points="122,68 123.2,71 126,71 123.8,72.8 124.5,75.5 122,73.8 119.5,75.5 120.2,72.8 118,71 120.8,71" />
+                            <polygon points="178,68 179.2,71 182,71 179.8,72.8 180.5,75.5 178,73.8 175.5,75.5 176.2,72.8 174,71 176.8,71" />
+                            <polygon points="96,82 97.2,85 100,85 97.8,86.8 98.5,89.5 96,87.8 93.5,89.5 94.2,86.8 92,85 94.8,85" />
+                            <polygon points="204,82 205.2,85 208,85 205.8,86.8 206.5,89.5 204,87.8 201.5,89.5 202.2,86.8 200,85 202.8,85" />
+                            <polygon points="82,112 83.2,115 86,115 83.8,116.8 84.5,119.5 82,117.8 79.5,119.5 80.2,116.8 78,115 80.8,115" />
+                            <polygon points="218,112 219.2,115 222,115 219.8,116.8 220.5,119.5 218,117.8 215.5,119.5 216.2,116.8 214,115 216.8,115" />
+                            <polygon points="116,130 117,132.5 119.5,132.5 117.5,134 118.2,136.5 116,135 113.8,136.5 114.5,134 112.5,132.5 115,132.5" />
+                            <polygon points="184,130 185,132.5 187.5,132.5 185.5,134 186.2,136.5 184,135 181.8,136.5 182.5,134 180.5,132.5 183,132.5" />
+                            <polygon points="108,162 109,164.5 111.5,164.5 109.5,166 110.2,168.5 108,167 105.8,168.5 106.5,166 104.5,164.5 107,164.5" />
+                            <polygon points="192,162 193,164.5 195.5,164.5 193.5,166 194.2,168.5 192,167 189.8,168.5 190.5,166 188.5,164.5 191,164.5" />
+                        </g>
+
+                        <!-- Sol amarillo y silueta del Cóndor -->
+                        <circle cx="150" cy="87" r="16" fill="#FFD400" />
+                        <path d="M142,83 Q147,87 150,86 Q153,87 158,83 Q154,89 150,90 Q146,89 142,83 Z" fill="#111827" />
+
+                        <!-- Volcán Chimborazo nevado, laderas verdes y deshielo celeste -->
+                        <polygon points="106,112 134,88 148,93 165,85 194,112" fill="#FFFFFF" />
+                        <polygon points="106,112 124,99 139,103 150,97 164,103 178,98 194,112" fill="#16A34A" />
+                        <polygon points="102,112 198,112 190,117 168,115 150,118 132,115 110,117" fill="#38BDF8" />
+
+                        <!-- Dos báculos blancos cruzados -->
+                        <g stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round">
+                            <path d="M136,133 L160,120 C164,118 167,121 165,125" />
+                            <path d="M164,133 L140,120 C136,118 133,121 135,125" />
+                        </g>
+
+                        <!-- Libro abierto "Libres / Por la Ciencia y el Saber" -->
+                        <g>
+                            <path d="M124,136 Q137,134 150,137 Q163,134 176,136 L176,162 Q163,159 150,162 Q137,159 124,162 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1" />
+                            <line x1="150" y1="137" x2="150" y2="162" stroke="#475569" stroke-width="1.2" />
+                            <text x="137" y="149" text-anchor="middle" fill="#1E293B" font-family="Georgia, serif" font-weight="bold" font-size="6.8">Libres</text>
+                            <text x="163" y="144" text-anchor="middle" fill="#1E293B" font-family="Georgia, serif" font-weight="bold" font-size="5.2">Por la</text>
+                            <text x="163" y="150.5" text-anchor="middle" fill="#1E293B" font-family="Georgia, serif" font-weight="bold" font-size="5.2">Ciencia y</text>
+                            <text x="163" y="157" text-anchor="middle" fill="#1E293B" font-family="Georgia, serif" font-weight="bold" font-size="5.2">el Saber</text>
+                        </g>
+
+                        <!-- Globo terráqueo azul con retícula y Sudamérica en verde -->
+                        <g>
+                            <ellipse cx="150" cy="184" rx="35" ry="20" fill="url(#globeBlue)" stroke="#1D4ED8" stroke-width="1" />
+                            <!-- Líneas de latitud y longitud -->
+                            <ellipse cx="150" cy="184" rx="22" ry="20" fill="none" stroke="#1E3A8A" stroke-width="0.7" opacity="0.6" />
+                            <ellipse cx="150" cy="184" rx="10" ry="20" fill="none" stroke="#1E3A8A" stroke-width="0.7" opacity="0.6" />
+                            <line x1="115" y1="184" x2="185" y2="184" stroke="#1E3A8A" stroke-width="0.7" opacity="0.6" />
+                            <path d="M120,175 Q150,179 180,175" fill="none" stroke="#1E3A8A" stroke-width="0.7" opacity="0.6" />
+                            <path d="M120,193 Q150,189 180,193" fill="none" stroke="#1E3A8A" stroke-width="0.7" opacity="0.6" />
+                            <!-- Continente Sudamericano -->
+                            <path d="M144,170 Q152,171 158,178 Q156,188 151,199 Q147,194 147,185 Q142,178 144,170 Z" fill="#16A34A" />
+                        </g>
+
+                        <!-- Ramas de laurel doradas izquierda y derecha -->
+                        <g fill="url(#laurelGold)" stroke="#92400E" stroke-width="0.6">
+                            <!-- Rama Izquierda -->
+                            <path d="M134,205 Q96,182 112,118" fill="none" stroke="#D97706" stroke-width="2.5" />
+                            <ellipse cx="111" cy="123" rx="4" ry="9" transform="rotate(-25 111 123)" />
+                            <ellipse cx="105" cy="136" rx="4.5" ry="10" transform="rotate(-40 105 136)" />
+                            <ellipse cx="102" cy="151" rx="4.5" ry="10" transform="rotate(-55 102 151)" />
+                            <ellipse cx="104" cy="167" rx="4.5" ry="10" transform="rotate(-65 104 167)" />
+                            <ellipse cx="111" cy="182" rx="4.5" ry="10" transform="rotate(-75 111 182)" />
+                            <ellipse cx="122" cy="195" rx="4.5" ry="9" transform="rotate(-80 122 195)" />
+                            <ellipse cx="117" cy="134" rx="3.8" ry="8" transform="rotate(15 117 134)" />
+                            <ellipse cx="114" cy="149" rx="4" ry="8.5" transform="rotate(10 114 149)" />
+                            <ellipse cx="115" cy="164" rx="4" ry="8.5" transform="rotate(0 115 164)" />
+                            <ellipse cx="121" cy="179" rx="4" ry="8.5" transform="rotate(-15 121 179)" />
+
+                            <!-- Rama Derecha -->
+                            <path d="M166,205 Q204,182 188,118" fill="none" stroke="#D97706" stroke-width="2.5" />
+                            <ellipse cx="189" cy="123" rx="4" ry="9" transform="rotate(25 189 123)" />
+                            <ellipse cx="195" cy="136" rx="4.5" ry="10" transform="rotate(40 195 136)" />
+                            <ellipse cx="198" cy="151" rx="4.5" ry="10" transform="rotate(55 198 151)" />
+                            <ellipse cx="196" cy="167" rx="4.5" ry="10" transform="rotate(65 196 167)" />
+                            <ellipse cx="189" cy="182" rx="4.5" ry="10" transform="rotate(75 189 182)" />
+                            <ellipse cx="178" cy="195" rx="4.5" ry="9" transform="rotate(80 178 195)" />
+                            <ellipse cx="183" cy="134" rx="3.8" ry="8" transform="rotate(-15 183 134)" />
+                            <ellipse cx="186" cy="149" rx="4" ry="8.5" transform="rotate(-10 186 149)" />
+                            <ellipse cx="185" cy="164" rx="4" ry="8.5" transform="rotate(0 185 164)" />
+                            <ellipse cx="179" cy="179" rx="4" ry="8.5" transform="rotate(15 179 179)" />
+                        </g>
+
+                        <!-- Pergamino / Cilindro base verde con extremos plateados y año 1995 -->
+                        <g>
+                            <ellipse cx="131" cy="206" rx="5" ry="9" fill="#CBD5E1" stroke="#475569" stroke-width="1.2" />
+                            <ellipse cx="169" cy="206" rx="5" ry="9" fill="#CBD5E1" stroke="#475569" stroke-width="1.2" />
+                            <rect x="131" y="198" width="38" height="16" rx="3" fill="#22C55E" stroke="#15803D" stroke-width="1.2" />
+                            <text x="150" y="209.5" text-anchor="middle" fill="#0F172A" font-family="Arial, sans-serif" font-weight="900" font-size="10.5">1995</text>
+                        </g>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                        <span class="font-display text-xl sm:text-2xl font-extrabold tracking-wide text-white">UNACH</span>
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-950 text-amber-300 border border-amber-400/40 font-bold">Riobamba - Ecuador</span>
+                    </div>
+                    <p class="text-sm sm:text-base font-bold text-amber-400 mt-1">
+                        Universidad Nacional de Chimborazo
+                    </p>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                        Facultad de Ciencias de la Educación, Humanas y Tecnologías
+                    </p>
+                    <p class="text-xs text-emerald-400 font-medium mt-0.5">
+                        Carrera de Pedagogía de las Ciencias Experimentales: Química y Biología
+                    </p>
+                </div>
+            </div>
+
+            <div class="text-center md:text-right text-xs text-slate-400 space-y-1.5 border-t md:border-t-0 pt-4 md:pt-0 border-white/10 w-full md:w-auto">
+                <p class="text-slate-100 font-bold text-sm">Observatorio de Biodiversidad del Ecuador</p>
+                <p class="text-emerald-300">Índice de Presencia y Conservación de Especies Nativas (IPCEN)</p>
+                <p class="text-[11px] text-slate-400 italic">«Libres Por la Ciencia y el Saber»</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Logic & Chart.js -->
+    <script>
+        // Ecosystem presets data
+        const presets = {
+            yasuni: {
+                name: "Parque Nacional Yasuní (Amazonía)",
+                detected: 92,
+                persistence: 90,
+                endemic: 94,
+                history: [91, 92, 90, 93, 92]
+            },
+            nublado: {
+                name: "Bosque Nublado Chocó Andino (Mindo)",
+                detected: 81,
+                persistence: 78,
+                endemic: 85,
+                history: [86, 84, 83, 81, 81]
+            },
+            paramo: {
+                name: "Reserva de Producción de Fauna Chimborazo",
+                detected: 74,
+                persistence: 72,
+                endemic: 79,
+                history: [78, 77, 75, 76, 75]
+            },
+            manglar: {
+                name: "Reserva Ecológica Manglares Cayapas-Mataje",
+                detected: 58,
+                persistence: 55,
+                endemic: 60,
+                history: [72, 68, 64, 60, 58]
+            }
+        };
+
+        let currentHistory = [...presets.yasuni.history];
+        let ipcenChartInstance = null;
+
+        // Initialize Chart.js
+        function initChart() {
+            const ctx = document.getElementById('ipcenChart').getContext('2d');
+            ipcenChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2022', '2023', '2024', '2025', '2026 (Actual)'],
+                    datasets: [
+                        {
+                            label: 'Puntaje IPCEN Registrado',
+                            data: currentHistory,
+                            borderColor: '#059669',
+                            backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#0A3622',
+                            pointBorderColor: '#10B981',
+                            pointBorderWidth: 2,
+                            pointRadius: 5,
+                            pointHoverRadius: 7,
+                            fill: true,
+                            tension: 0.35
+                        },
+                        {
+                            label: 'Umbral Mínimo Saludable (65 pts)',
+                            data: [65, 65, 65, 65, 65],
+                            borderColor: '#D97706',
+                            borderWidth: 1.5,
+                            borderDash: [6, 6],
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                boxWidth: 8,
+                                font: { family: 'Inter', size: 11 }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#051F14',
+                            titleFont: { family: 'Plus Jakarta Sans', size: 13 },
+                            bodyFont: { family: 'Inter', size: 12 },
+                            padding: 10,
+                            cornerRadius: 10
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 100,
+                            grid: { color: '#F1F5F9' },
+                            ticks: { font: { family: 'Inter', size: 11 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Apply Ecosystem Preset
+        function applyPreset(key) {
+            const data = presets[key];
+            if (!data) return;
+
+            // Update button active styles
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-emerald-500', 'bg-emerald-50/70');
+                btn.classList.add('border', 'border-slate-200', 'bg-white');
+            });
+            const activeBtn = document.getElementById('btn-' + key);
+            activeBtn.classList.remove('border', 'border-slate-200', 'bg-white');
+            activeBtn.classList.add('border-2', 'border-emerald-500', 'bg-emerald-50/70');
+
+            // Update sliders
+            document.getElementById('slider-detected').value = data.detected;
+            document.getElementById('slider-persistence').value = data.persistence;
+            document.getElementById('slider-endemic').value = data.endemic;
+            document.getElementById('ecosystem-title').textContent = data.name;
+
+            currentHistory = [...data.history];
+            updateSimulation();
+        }
+
+        // Simulate sudden environmental impact
+        function simulateThreat() {
+            document.getElementById('slider-detected').value = 44;
+            document.getElementById('slider-persistence').value = 38;
+            document.getElementById('slider-endemic').value = 35;
+            document.getElementById('ecosystem-title').textContent = "Zona con Presión Antrópica / Fragmentación";
+            updateSimulation();
+        }
+
+        // Main Calculation & UI Update
+        function updateSimulation() {
+            const sDet = parseFloat(document.getElementById('slider-detected').value);
+            const sExp = 100;
+            const pTemp = parseFloat(document.getElementById('slider-persistence').value) / 100;
+            const fEnd = parseFloat(document.getElementById('slider-endemic').value) / 100;
+
+            // Update numeric labels
+            document.getElementById('val-detected').textContent = sDet;
+            document.getElementById('val-persistence').textContent = `${pTemp.toFixed(2)} (${Math.round(pTemp * 100)}%)`;
+            document.getElementById('val-endemic').textContent = `${fEnd.toFixed(2)} (${Math.round(fEnd * 100)}%)`;
+
+            // Calculate IPCEN formula
+            const ipcen = (((sDet / sExp) * 0.50) + (pTemp * 0.30) + (fEnd * 0.20)) * 100;
+            const roundedScore = ipcen.toFixed(1);
+
+            // Update Score text
+            document.getElementById('ipcen-score').textContent = roundedScore;
+
+            // Update SVG Gauge Circle (circumference = 2 * pi * 50 = 314.16)
+            const circumference = 314.16;
+            const offset = circumference - (ipcen / 100) * circumference;
+            const gaugeCircle = document.getElementById('gauge-circle');
+            gaugeCircle.style.strokeDashoffset = offset;
+
+            // Determine Status, Color & Recommendation
+            const badge = document.getElementById('status-badge');
+            const recBox = document.getElementById('recommendation-box');
+
+            if (ipcen >= 80) {
+                gaugeCircle.style.stroke = '#10B981'; // Emerald
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+                badge.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i> ÓPTIMO';
+                recBox.className = 'p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs sm:text-sm text-forest-900 leading-relaxed';
+                recBox.innerHTML = '<strong>Acción Recomendada:</strong> Mantener protocolos de monitoreo pasivo con cámaras trampa y patrullaje preventivo. Alta integridad ecológica confirmada.';
+            } else if (ipcen >= 65) {
+                gaugeCircle.style.stroke = '#14B8A6'; // Teal
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800 border border-teal-300';
+                badge.innerHTML = '<i class="fa-solid fa-shield mr-1"></i> ESTABLE';
+                recBox.className = 'p-3.5 rounded-xl bg-teal-50/80 border border-teal-200 text-xs sm:text-sm text-teal-950 leading-relaxed';
+                recBox.innerHTML = '<strong>Acción Recomendada:</strong> Reforzar conectividad en zonas de amortiguamiento y ampliar transectos de observación de especies endémicas.';
+            } else if (ipcen >= 40) {
+                gaugeCircle.style.stroke = '#F59E0B'; // Amber
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300';
+                badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i> ALERTA AMARILLA';
+                recBox.className = 'p-3.5 rounded-xl bg-amber-50/90 border border-amber-300 text-xs sm:text-sm text-amber-950 leading-relaxed';
+                recBox.innerHTML = '<strong>Alerta Temprana Activada:</strong> Reducción detectable de especies bioindicadoras. Inspeccionar calidad de agua, tala selectiva o fragmentación.';
+            } else {
+                gaugeCircle.style.stroke = '#EF4444'; // Red
+                badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-300';
+                badge.innerHTML = '<i class="fa-solid fa-radiation mr-1"></i> CRÍTICO';
+                recBox.className = 'p-3.5 rounded-xl bg-red-50/90 border border-red-300 text-xs sm:text-sm text-red-950 leading-relaxed';
+                recBox.innerHTML = '<strong>Intervención Urgente:</strong> Pérdida severa de fauna y flora nativa. Iniciar plan de restauración ecológica inmediata y control estricto de amenazas.';
+            }
+
+            // Update last point of chart dynamically
+            if (ipcenChartInstance) {
+                const updatedData = [...currentHistory];
+                updatedData[updatedData.length - 1] = parseFloat(roundedScore);
+                ipcenChartInstance.data.datasets[0].data = updatedData;
+                ipcenChartInstance.data.datasets[0].borderColor = gaugeCircle.style.stroke;
+                ipcenChartInstance.update('none');
+            }
+        }
+
+        // Run on window load
+        window.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            applyPreset('yasuni');
+        });
+    </script>
+</body>
+</html>
